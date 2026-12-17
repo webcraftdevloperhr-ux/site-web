@@ -16,6 +16,10 @@ export default function SignInScreen() {
   const router = useRouter();
   const [mode, setMode] = useState<FormMode>("signin");
   const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [accountType, setAccountType] = useState<"customer" | "seller">("customer");
+  const [storeName, setStoreName] = useState("");
+  const [storeDescription, setStoreDescription] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -75,7 +79,12 @@ export default function SignInScreen() {
           email: email.trim().toLowerCase(),
           password,
           options: {
-            data: { full_name: fullName.trim() },
+            data: {
+              full_name: fullName.trim(),
+              phone: phone.trim(),
+              account_type: accountType,
+              ...(accountType === "seller" ? { store_name: storeName.trim(), store_description: storeDescription.trim() } : {}),
+            },
             emailRedirectTo: window.location.origin + "/sign-in?confirmed=1",
           },
         });
@@ -162,14 +171,33 @@ export default function SignInScreen() {
             </div>}
 
             <form onSubmit={handleSubmit} className="mt-7 space-y-5">
-              {!recoveryMode && mode === "signup" && <div><label htmlFor="fullName" className="mb-2 block text-xs font-bold text-slate-700">Full name</label><input id="fullName" autoComplete="name" required value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="Enter your name" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10" /></div>}
+              {!recoveryMode && mode === "signup" && <>
+                <div><label htmlFor="fullName" className="mb-2 block text-xs font-bold text-slate-700">Full name</label><input id="fullName" autoComplete="name" required value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="Enter your full name" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10" /></div>
+                <div><label htmlFor="phone" className="mb-2 block text-xs font-bold text-slate-700">Mobile number</label><input id="phone" type="tel" autoComplete="tel" required minLength={10} maxLength={15} value={phone} onChange={(event) => setPhone(event.target.value.replace(/[^0-9+ -]/g, ""))} placeholder="Enter your mobile number" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10" /></div>
+                <div>
+                  <label className="mb-2 block text-xs font-bold text-slate-700">Choose account type</label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button type="button" onClick={() => setAccountType("customer")} className={"rounded-xl border px-4 py-3 text-left transition " + (accountType === "customer" ? "border-blue-600 bg-blue-50 ring-2 ring-blue-600/10" : "border-slate-200 bg-white hover:border-blue-300")}>
+                      <span className="block text-sm font-extrabold text-[#10264d]">Customer</span><span className="mt-1 block text-[11px] text-slate-500">Buy digital products</span>
+                    </button>
+                    <button type="button" onClick={() => setAccountType("seller")} className={"rounded-xl border px-4 py-3 text-left transition " + (accountType === "seller" ? "border-orange-500 bg-orange-50 ring-2 ring-orange-500/10" : "border-slate-200 bg-white hover:border-orange-300")}>
+                      <span className="block text-sm font-extrabold text-[#10264d]">Seller</span><span className="mt-1 block text-[11px] text-slate-500">Create a digital store</span>
+                    </button>
+                  </div>
+                </div>
+                {accountType === "seller" && <>
+                  <div><label htmlFor="storeName" className="mb-2 block text-xs font-bold text-slate-700">Store / business name</label><input id="storeName" required value={storeName} onChange={(event) => setStoreName(event.target.value)} placeholder="Enter your store name" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10" /></div>
+                  <div><label htmlFor="storeDescription" className="mb-2 block text-xs font-bold text-slate-700">What will you sell?</label><textarea id="storeDescription" required minLength={10} rows={3} value={storeDescription} onChange={(event) => setStoreDescription(event.target.value)} placeholder="E-books, templates, graphics, courses, software..." className="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10" /></div>
+                  <p className="rounded-xl border border-orange-100 bg-orange-50 px-4 py-3 text-xs leading-5 text-orange-800">Your seller profile and application will be created at signup. Seller tools become active after SiteMarket admin approval.</p>
+                </>}
+              </>}
               {!recoveryMode && <div><label htmlFor="email" className="mb-2 block text-xs font-bold text-slate-700">Email address</label><input id="email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10" /></div>}
               {recoveryMode && <div><label htmlFor="newPassword" className="mb-2 block text-xs font-bold text-slate-700">New password</label><input id="newPassword" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 8 characters" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10" /></div>}
               {!recoveryMode && <div><div className="mb-2 flex items-center justify-between"><label htmlFor="password" className="block text-xs font-bold text-slate-700">Password</label>{mode === "signin" && <button type="button" onClick={sendResetLink} disabled={busy} className="text-xs font-bold text-blue-700 hover:text-orange-600">Forgot password?</button>}</div><div className="relative"><input id="password" type={showPassword ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 pr-14 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10" /><button type="button" onClick={() => setShowPassword((value) => !value)} className="absolute inset-y-0 right-3 my-auto h-9 px-2 text-xs font-bold text-slate-500">{showPassword ? "Hide" : "Show"}</button></div>{mode === "signup" && <p className="mt-2 text-[11px] text-slate-400">Use at least 8 characters.</p>}</div>}
               <button type="submit" disabled={busy} className="flex w-full items-center justify-center rounded-xl bg-orange-500 px-5 py-4 text-sm font-extrabold text-white shadow-lg shadow-orange-500/20 transition hover:-translate-y-0.5 hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60">{busy ? "Please wait..." : recoveryMode ? "Update password" : mode === "signin" ? "Sign in to your account  →" : "Create customer account  →"}</button>
             </form>
 
-            {!recoveryMode && <div className="mt-7 rounded-xl border border-slate-200 bg-slate-50 p-4"><p className="text-xs font-bold text-slate-700">One secure account. The right workspace.</p><p className="mt-1 text-xs leading-5 text-slate-500">New registrations start as customers. Seller access is granted after admin approval; admin access is never self-selected on this page.</p></div>}
+            {!recoveryMode && <div className="mt-7 rounded-xl border border-slate-200 bg-slate-50 p-4"><p className="text-xs font-bold text-slate-700">One secure account. The right workspace.</p><p className="mt-1 text-xs leading-5 text-slate-500">Choose Customer or Seller while creating your account. Seller applications are reviewed by the SiteMarket admin; admin access is never self-selected on this page.</p></div>}
             {recoveryMode && <button type="button" onClick={() => { setRecoveryMode(false); setPassword(""); }} className="mt-5 w-full text-center text-sm font-bold text-blue-700 hover:text-orange-600">Back to sign in</button>}
             <p className="mt-8 text-center text-xs text-slate-400">By continuing, you agree to SiteMarket’s terms and privacy policy.</p>
           </div>
