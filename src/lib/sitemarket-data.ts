@@ -13,6 +13,7 @@ export interface DigitalProduct {
   previewUrl: string;
   thumbnail: string;
   approvalStatus: "approved" | "pending";
+  description?: string;
 }
 
 export interface WithdrawalRequest {
@@ -197,4 +198,46 @@ export function calculateCommissionSplit(grossAmount: number) {
   const platformFee = Number((grossAmount * 0.15).toFixed(2));
   const sellerEarning = Number((grossAmount - platformFee).toFixed(2));
   return { platformFee, sellerEarning };
+}
+
+
+export function mapPublishedProduct(row: {
+  id: string;
+  title: string;
+  category?: string | null;
+  price: number | string;
+  cover_image_url?: string | null;
+  description?: string | null;
+  sellers?: { store_name?: string | null } | null;
+}): DigitalProduct {
+  const categories: Record<string, DigitalProduct["category"]> = {
+    "e-books": "E-books",
+    "ebooks": "E-books",
+    "images": "Images",
+    "banners": "Banners",
+    "websites": "Websites",
+    "templates": "Templates",
+    "courses": "Courses",
+    "software": "Software",
+    "creative assets": "Creative Assets",
+    "ui kits": "UI Kits",
+    "source codes": "Source Codes",
+  };
+  const category = categories[(row.category || "").trim().toLowerCase()] || "Creative Assets";
+  const price = Number(row.price || 0);
+  return {
+    id: row.id,
+    title: row.title,
+    creator: row.sellers?.store_name || "SiteMarket Seller",
+    category,
+    techStack: "Digital download",
+    fileType: "ZIP",
+    price,
+    isFree: price === 0,
+    rating: 0,
+    previewUrl: `/products/${row.id}`,
+    thumbnail: row.cover_image_url || "https://images.unsplash.com/photo-1558655146-9f40138edFEB?auto=format&fit=crop&w=800&q=80",
+    approvalStatus: "approved",
+    description: row.description || "",
+  };
 }
