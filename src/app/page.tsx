@@ -36,7 +36,7 @@ export default function SiteMarketHomePage() {
       <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-5 py-4">
           <a href="#top" className="flex shrink-0 items-center gap-2.5" aria-label="SiteMarket home">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-amber-700 to-amber-500 text-lg font-black text-white shadow-lg shadow-amber-200">S</span>
+            <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#f5b34b] via-[#e58a36] to-[#bd542f] shadow-[0_8px_24px_rgba(190,91,48,.32)] ring-1 ring-white/50"><svg viewBox="0 0 48 48" className="h-8 w-8" fill="none" aria-hidden="true"><path d="M15 17v-3.5a9 9 0 0 1 18 0V17" stroke="#321d35" strokeWidth="3.2" strokeLinecap="round"/><path d="M10 17.5h28l2.2 23H7.8L10 17.5Z" fill="#321d35"/><path d="M29.8 23.2c-1.3-1.3-3-1.9-5.2-1.9-3 0-5 1.4-5 3.6 0 5 10.4 2.1 10.4 7.2 0 2.2-2.1 3.8-5.3 3.8-2.4 0-4.5-.8-6-2.3" stroke="#f6b64f" strokeWidth="2.7" strokeLinecap="round"/><path d="m37 8 1.4 3.1 3.1 1.4-3.1 1.4L37 17l-1.4-3.1-3.1-1.4 3.1-1.4L37 8Z" fill="#fff1cc"/></svg></span>
             <span className="text-xl font-extrabold tracking-tight text-[#2b1b32]">Site<span className="text-orange-500">Market</span><small className="-mt-1 block text-[9px] font-semibold uppercase tracking-[.22em] text-stone-400">Digital product hub</small></span>
           </a>
           <nav className="hidden items-center gap-8 text-sm font-semibold text-stone-600 lg:flex">
