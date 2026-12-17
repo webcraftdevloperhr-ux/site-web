@@ -46,58 +46,198 @@ export default function SignInScreen() {
         setMessage("Choose a new password for your SiteMarket account.");
       }
     });
-    return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center bg-[#f5f6fa] px-4 py-10">
-      <section className="w-full max-w-[440px] rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_18px_60px_rgba(25,35,65,.09)] sm:p-9">
-        <div className="mb-7 text-center">
-          <a href="/" className="mb-3 inline-flex items-center gap-1.5 text-xl font-black tracking-tight text-[#17284b]">
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const openDashboard = async (userId: string) => {
+    const supabase = getSupabaseBrowserClient();
+    const { data, error: profileError } = await supabase
+      .from("profiles")
+      .select("role,is_active")
+      .eq("auth_user_id", userId)
+      .maybeSingle();
+
+    if (profileError || !data) {
+      setError("Your account profile is not ready. Ask the SiteMarket administrator to run the Supabase role-dashboard setup, then sign in again.");
+      return;
+    }
+    if (!data.is_active) {
+      await supabase.auth.signOut();
+      setError("This account is inactive. Please contact SiteMarket support.");
+      return;
+    }
+    router.replace(roleDestination(data.role));
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError("");
+    setMessage("");
+    setBusy(true);
+
+    try {
+      const supabase = getSupabaseBrowserClient();
+
+      if (recoveryMode) {
+        if (password.length < 8) throw new Error("Use a password with at least 8 characters.");
+        if (password !== confirmPassword) throw new Error("The passwords do not match.");
+        const { error: updateError } = await supabase.auth.updateUser({ password });
+        if (updateError) throw updateError;
+        await supabase.auth.signOut();
+        setRecoveryMode(false);
+        setPassword("");
+        setConfirmPassword("");
+        setMessage("Your password has been changed successfully. Please sign in with your new password.");
+        setMode("signin");
+        window.history.replaceState({}, document.title, window.location.pathname);
+        return;
+      }
+
+      if (mode === "signup") {
+        if (password.length < 8) throw new Error("Use a password with at least 8 characters.");
+        const { data, error: signupError } = await supabase.auth.signUp({
+          email: email.trim().toLowerCase(),
+          password,
+          options: {
+            data: {
+              full_name: fullName.trim(),
+              phone: phone.trim(),
+              account_type: accountType,
+              ...(accountType === "seller" ? { store_name: storeName.trim(), store_description: storeDescription.trim() } : {}),
+            },
+            emailRedirectTo: window.location.origin + "/sign-in?confirmed=1",
+          },
+        });
+        if (signupError) throw signupError;
+        if (data.session && data.user) {
+          await openDashboard(data.user.id);
+        } else {
+          setPendingVerificationEmail(email.trim().toLowerCase());
+          setMessage("Your account has been created. Open the verification email sent to " + email.trim().toLowerCase() + ". After verifying, return here and sign in.");
+        }
+      } else {
+        const { data, error: signinError } = await supabase.auth.signInWithPassword({
+          email: email.trim().toLowerCase(),
+          password,
+        });
+        if (signinError) throw signinError;
+        if (data.user) await openDashboard(data.user.id);
+      }
+    } catch (caught) {
+      const detail = caught instanceof Error ? caught.message : "Something went wrong. Please try again.";
+      setError(detail);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const resendVerificationEmail = async () => {
+    const targetEmail = pendingVerificationEmail || email.trim().toLowerCase();
+    if (!targetEmail) {
+      setError("Enter the email address you used to create your account.");
+      return;
+    }
+    setError("");
+    setMessage("");
+    setBusy(true);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { error: resendError } = await supabase.auth.resend({
+        type: "signup",
+        email: targetEmail,
+        options: { emailRedirectTo: window.location.origin + "/sign-in?confirmed=1" },
+      });
+      if (resendError) throw resendError;
+      setPendingVerificationEmail(targetEmail);
+      setMessage("A new verification email has been requested for " + targetEmail + ". Check your inbox and spam folder.");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to resend the verification email.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const sendResetLink = async () => {
+    setError("");
+    setMessage("");
+    if (!email.trim()) {
+      setError("Enter your email address first.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+        redirectTo: window.location.origin + "/sign-in?mode=recovery",
+      });
+      if (resetError) throw resetError;
+      setMessage("Password reset instructions have been sent to your email, if an account exists for it.");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to send the reset email.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const inputClass = (hasError = false, extra = "") =>
+    "w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-500 " +
+    (hasError
+      ? "border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
+      : "border-gray-300 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 dark:border-gray-700 dark:focus:border-orange-400") +
+    " " + extra;
+
+  return (
+    <main className="relative flex min-h-screen flex-col items-center justify-center bg-gray-50 px-4 py-10 transition-colors dark:bg-gray-950">
+      <section className="w-full max-w-[420px] rounded-2xl border border-gray-200/80 bg-white p-6 shadow-sm transition-colors dark:border-gray-800 dark:bg-gray-900 sm:p-8">
+        <header className="mb-6 text-center">
+          <a href="/" className="mb-2 inline-flex items-center gap-1.5 text-xl font-extrabold tracking-tight text-gray-900 dark:text-white">
             SITEMARKET <span className="h-2 w-2 rounded-full bg-orange-500" />
           </a>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
             {recoveryMode ? "Reset your password" : mode === "signin" ? "Welcome back" : "Create your account"}
           </h1>
-          <p className="mt-1.5 text-sm text-slate-500">
-            {recoveryMode ? "Choose a new password for your SiteMarket account." : mode === "signin" ? "Sign in to access your SiteMarket workspace" : "Join SiteMarket and explore the digital marketplace"}
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            {recoveryMode ? "Choose a new password for your SiteMarket account." : mode === "signin" ? "Sign in to access your SiteMarket workspace" : "Get started with your SiteMarket workspace"}
           </p>
-        </div>
+        </header>
 
-        {error && <div role="alert" className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm leading-5 text-rose-700">{error}</div>}
-        {message && <div role="status" className="mb-5 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm leading-5 text-blue-900">{message}</div>}
+        {error && <div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700 dark:border-red-800 dark:bg-red-950/50 dark:text-red-300">{error}</div>}
+        {message && <div role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300">{message}</div>}
 
         {!recoveryMode && (
-          <div className="mb-6 grid grid-cols-2 rounded-xl bg-slate-100 p-1">
-            <button type="button" onClick={() => { setMode("signin"); setError(""); setMessage(""); }} className={"rounded-lg py-2.5 text-sm font-semibold transition " + (mode === "signin" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800")}>Sign in</button>
-            <button type="button" onClick={() => { setMode("signup"); setError(""); setMessage(""); }} className={"rounded-lg py-2.5 text-sm font-semibold transition " + (mode === "signup" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800")}>Create account</button>
+          <div className="mb-6 grid grid-cols-2 rounded-xl bg-gray-100 p-1 dark:bg-gray-800">
+            <button type="button" onClick={() => { setMode("signin"); setError(""); setMessage(""); }} className={"rounded-lg py-2 text-sm transition " + (mode === "signin" ? "bg-white font-semibold text-gray-900 shadow-sm dark:bg-gray-900 dark:text-white" : "font-medium text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200")}>Sign in</button>
+            <button type="button" onClick={() => { setMode("signup"); setError(""); setMessage(""); }} className={"rounded-lg py-2 text-sm transition " + (mode === "signup" ? "bg-white font-semibold text-gray-900 shadow-sm dark:bg-gray-900 dark:text-white" : "font-medium text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200")}>Create account</button>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
           {!recoveryMode && mode === "signup" && (
             <>
               <div>
-                <label htmlFor="fullName" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">Full name</label>
-                <input id="fullName" autoComplete="name" required value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="Enter your full name" className="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15" />
+                <label htmlFor="fullName" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">Full name</label>
+                <input id="fullName" autoComplete="name" required value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="Enter your full name" className={inputClass()} />
               </div>
               <div>
-                <label htmlFor="phone" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">Mobile number</label>
-                <input id="phone" type="tel" autoComplete="tel" required minLength={10} maxLength={15} value={phone} onChange={(event) => setPhone(event.target.value.replace(/[^0-9+ -]/g, ""))} placeholder="Enter your mobile number" className="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15" />
+                <label htmlFor="phone" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">Mobile number</label>
+                <input id="phone" type="tel" autoComplete="tel" required minLength={10} maxLength={15} value={phone} onChange={(event) => setPhone(event.target.value.replace(/[^0-9+ -]/g, ""))} placeholder="Enter your mobile number" className={inputClass()} />
               </div>
               <div>
-                <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-700">Account type</label>
+                <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">Choose account type</label>
                 <div className="grid grid-cols-2 gap-3">
-                  <button type="button" onClick={() => setAccountType("customer")} className={"rounded-xl border p-3 text-left transition " + (accountType === "customer" ? "border-orange-500 bg-orange-50 ring-2 ring-orange-500/10" : "border-slate-200 hover:border-orange-300")}>
-                    <span className="block text-sm font-bold text-slate-900">Customer</span><span className="mt-1 block text-xs text-slate-500">Buy digital products</span>
+                  <button type="button" onClick={() => setAccountType("customer")} className={"rounded-xl border p-3 text-left transition " + (accountType === "customer" ? "border-orange-500 bg-orange-50 ring-2 ring-orange-500/10 dark:bg-orange-950/30" : "border-gray-200 hover:border-orange-300 dark:border-gray-700")}>
+                    <span className="block text-sm font-semibold text-gray-900 dark:text-white">Customer</span><span className="mt-1 block text-xs text-gray-500 dark:text-gray-400">Buy digital products</span>
                   </button>
-                  <button type="button" onClick={() => setAccountType("seller")} className={"rounded-xl border p-3 text-left transition " + (accountType === "seller" ? "border-orange-500 bg-orange-50 ring-2 ring-orange-500/10" : "border-slate-200 hover:border-orange-300")}>
-                    <span className="block text-sm font-bold text-slate-900">Seller</span><span className="mt-1 block text-xs text-slate-500">Create a digital store</span>
+                  <button type="button" onClick={() => setAccountType("seller")} className={"rounded-xl border p-3 text-left transition " + (accountType === "seller" ? "border-orange-500 bg-orange-50 ring-2 ring-orange-500/10 dark:bg-orange-950/30" : "border-gray-200 hover:border-orange-300 dark:border-gray-700")}>
+                    <span className="block text-sm font-semibold text-gray-900 dark:text-white">Seller</span><span className="mt-1 block text-xs text-gray-500 dark:text-gray-400">Create a digital store</span>
                   </button>
                 </div>
               </div>
               {accountType === "seller" && (
                 <>
-                  <div><label htmlFor="storeName" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">Store name</label><input id="storeName" required value={storeName} onChange={(event) => setStoreName(event.target.value)} placeholder="Enter your store name" className="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15" /></div>
-                  <div><label htmlFor="storeDescription" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">What will you sell?</label><textarea id="storeDescription" required minLength={10} rows={3} value={storeDescription} onChange={(event) => setStoreDescription(event.target.value)} placeholder="E-books, templates, graphics, courses..." className="w-full resize-y rounded-xl border border-slate-300 px-3.5 py-3 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15" /></div>
-                  <p className="rounded-xl border border-orange-100 bg-orange-50 px-3.5 py-3 text-xs leading-5 text-orange-800">Seller accounts require SiteMarket admin approval before seller tools are activated.</p>
+                  <div><label htmlFor="storeName" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">Store name</label><input id="storeName" required value={storeName} onChange={(event) => setStoreName(event.target.value)} placeholder="Enter your store name" className={inputClass()} /></div>
+                  <div><label htmlFor="storeDescription" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">What will you sell?</label><textarea id="storeDescription" required minLength={10} rows={3} value={storeDescription} onChange={(event) => setStoreDescription(event.target.value)} placeholder="E-books, templates, graphics, courses..." className={inputClass(false, "resize-y")} /></div>
+                  <p className="rounded-xl border border-orange-200 bg-orange-50 px-3.5 py-2.5 text-xs leading-5 text-orange-800 dark:border-orange-900 dark:bg-orange-950/40 dark:text-orange-200">Seller tools become active after SiteMarket admin approval.</p>
                 </>
               )}
             </>
@@ -105,48 +245,54 @@ export default function SignInScreen() {
 
           {!recoveryMode && (
             <div>
-              <label htmlFor="email" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">Email address</label>
-              <input id="email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" className="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15" />
+              <label htmlFor="email" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">Email address</label>
+              <input id="email" name="email" type="email" autoComplete="email" required value={email} onChange={(event) => { setEmail(event.target.value); setMessage(""); }} placeholder="you@example.com" className={inputClass()} />
             </div>
           )}
 
           {recoveryMode ? (
             <>
-              <div><label htmlFor="newPassword" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">New password</label><input id="newPassword" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 8 characters" className="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15" /></div>
-              <div><label htmlFor="confirmNewPassword" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">Confirm new password</label><input id="confirmNewPassword" type="password" autoComplete="new-password" minLength={8} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Re-enter your password" className="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15" /></div>
+              <div><label htmlFor="newPassword" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">New password</label><input id="newPassword" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 8 characters" className={inputClass()} /></div>
+              <div><label htmlFor="confirmNewPassword" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">Confirm new password</label><input id="confirmNewPassword" type="password" autoComplete="new-password" minLength={8} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Re-enter your password" className={inputClass()} /></div>
             </>
           ) : (
             <div>
               <div className="mb-1.5 flex items-center justify-between">
-                <label htmlFor="password" className="text-xs font-semibold uppercase tracking-wider text-slate-700">Password</label>
-                {mode === "signin" && <button type="button" onClick={sendResetLink} disabled={busy} className="text-xs font-semibold text-orange-600 hover:text-orange-700 disabled:opacity-50">Forgot password?</button>}
+                <label htmlFor="password" className="block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">Password</label>
+                {mode === "signin" && <button type="button" onClick={sendResetLink} disabled={busy} className="text-xs font-medium text-orange-600 hover:text-orange-700 dark:text-orange-400 dark:hover:text-orange-300">Forgot password?</button>}
               </div>
               <div className="relative">
-                <input id="password" type={showPassword ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" className="w-full rounded-xl border border-slate-300 px-3.5 py-3 pr-16 text-sm outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15" />
-                <button type="button" onClick={() => setShowPassword((value) => !value)} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-slate-800">{showPassword ? "Hide" : "Show"}</button>
+                <input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} minLength={8} required value={password} onChange={(event) => { setPassword(event.target.value); setMessage(""); }} placeholder="Enter your password" className={inputClass(false, "pr-14")} />
+                <button type="button" onClick={() => setShowPassword((previous) => !previous)} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200">{showPassword ? "Hide" : "Show"}</button>
               </div>
-              {mode === "signup" && <p className="mt-1.5 text-xs text-slate-400">Use at least 8 characters.</p>}
             </div>
           )}
 
-          <button type="submit" disabled={busy} className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60">
-            {busy ? "Please wait..." : recoveryMode ? "Update password" : mode === "signin" ? "Sign in to your account  →" : "Create account  →"}
+          <button type="submit" disabled={busy} className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-orange-600 active:scale-[.99] disabled:cursor-not-allowed disabled:opacity-60">
+            {busy ? "Please wait..." : recoveryMode ? "Update password" : mode === "signin" ? "Sign in to your account" : "Create account"} <span>→</span>
           </button>
         </form>
 
         {!recoveryMode && mode === "signin" && (
-          <button type="button" onClick={resendVerificationEmail} disabled={busy} className="mt-5 w-full text-center text-xs font-medium text-slate-500 underline underline-offset-4 transition hover:text-orange-600 disabled:opacity-50">
-            Didn’t receive verification email? Resend
-          </button>
+          <div className="mt-5 text-center">
+            <button type="button" onClick={resendVerificationEmail} disabled={busy} className="text-xs font-medium text-gray-500 underline underline-offset-4 transition hover:text-orange-600 dark:text-gray-400 dark:hover:text-orange-400 disabled:opacity-50">Didn’t receive verification email? Resend</button>
+          </div>
         )}
-        {recoveryMode && <button type="button" onClick={() => { setRecoveryMode(false); setPassword(""); setConfirmPassword(""); setError(""); setMessage(""); }} className="mt-5 w-full text-center text-sm font-semibold text-orange-600 hover:text-orange-700">Back to sign in</button>}
+        {recoveryMode && <button type="button" onClick={() => { setRecoveryMode(false); setPassword(""); setConfirmPassword(""); setError(""); setMessage(""); }} className="mt-5 w-full text-center text-xs font-semibold text-orange-600 hover:text-orange-700">Back to sign in</button>}
 
-        <div className="mt-6 border-t border-slate-100 pt-5 text-center">
-          <p className="text-xs leading-5 text-slate-400">By continuing, you agree to SiteMarket’s <a href="/terms" className="underline underline-offset-2 hover:text-slate-600">Terms</a> and <a href="/privacy" className="underline underline-offset-2 hover:text-slate-600">Privacy Policy</a>.</p>
-          <a href="/" className="mt-4 inline-block text-xs font-semibold text-slate-500 transition hover:text-orange-600">← Back to SiteMarket</a>
+        <div className="mt-6 border-t border-gray-100 pt-5 text-center dark:border-gray-800">
+          <p className="text-xs text-gray-400 dark:text-gray-500">
+            By continuing, you agree to SiteMarket’s <a href="/terms" className="underline hover:text-gray-600 dark:hover:text-gray-300">Terms</a> & <a href="/privacy" className="underline hover:text-gray-600 dark:hover:text-gray-300">Privacy Policy</a>.
+          </p>
+          <a href="/" className="mt-3 inline-block text-xs font-medium text-gray-500 transition hover:text-orange-600 dark:text-gray-400 dark:hover:text-orange-400">← Back to SiteMarket</a>
         </div>
       </section>
-      <p className="mt-5 max-w-sm text-center text-xs text-slate-400">Secure account access for SiteMarket customers and approved sellers.</p>
+
+      <p className="mt-6 max-w-xs text-center text-xs text-gray-400 dark:text-gray-500">Secure access to your SiteMarket workspace.</p>
+
+      <a href="/contact" className="fixed bottom-5 right-5 flex items-center gap-2 rounded-full bg-orange-500 px-4 py-2.5 text-xs font-semibold text-white shadow-lg transition hover:bg-orange-600">
+        <span aria-hidden="true">?</span> Help & support
+      </a>
     </main>
   );
 }
