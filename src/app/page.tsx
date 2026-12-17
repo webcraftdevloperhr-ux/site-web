@@ -48,12 +48,12 @@ export default function SiteMarketHomePage() {
           <span><b className="block text-xl font-extrabold leading-none tracking-tight"><span className="text-white">Site</span><span className="text-[#F5A623]">Market</span></b><small className="mt-1 block text-[10px] uppercase tracking-[.22em] text-amber-200/80">Buy · Sell · Grow</small></span>
         </a>
         <nav className="hidden items-center gap-5 text-sm font-medium text-gray-200 xl:flex">
-          <a href="#top" className="flex items-center gap-2 rounded-full border border-[#F5A623]/60 bg-[#2E183D] px-4 py-2 text-white"><span className="text-[#F5A623]">⌂</span>Home</a>
-          <a href="#categories" className="flex items-center gap-1.5 transition hover:text-[#F5A623]">▱ Categories⌄</a>
-          <a href="#explore" className="flex items-center gap-1.5 transition hover:text-[#F5A623]">★ Best Deals</a>
-          <a href="#masterclass" className="flex items-center gap-1.5 transition hover:text-[#F5A623]">♛ Masterclass</a>
-          <a href="#collections" className="flex items-center gap-1.5 transition hover:text-[#F5A623]">▦ Collections</a>
-          <a href="#contact" className="flex items-center gap-1.5 transition hover:text-[#F5A623]">◔ Contact</a>
+          <a href="#top" className="flex items-center gap-2 rounded-full border border-[#F5A623]/60 bg-[#2E183D] px-4 py-2 text-white">Home</a>
+          <a href="#categories" className="flex items-center gap-1.5 transition hover:text-[#F5A623]">Categories⌄</a>
+          <a href="#explore" className="flex items-center gap-1.5 transition hover:text-[#F5A623]">Best Deals</a>
+          <a href="#masterclass" className="flex items-center gap-1.5 transition hover:text-[#F5A623]">Masterclass</a>
+          <a href="#collections" className="flex items-center gap-1.5 transition hover:text-[#F5A623]">Collections</a>
+          <a href="#contact" className="flex items-center gap-1.5 transition hover:text-[#F5A623]">Contact</a>
         </nav>
         <div className="flex shrink-0 items-center gap-3">
           <a href="/cart" aria-label="Shopping cart" className="relative rounded-full border border-white/15 bg-white/5 p-3 transition hover:border-[#F5A623]"><span aria-hidden="true">Cart</span><span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[11px] font-bold">0</span></a>
@@ -102,10 +102,10 @@ export default function SiteMarketHomePage() {
       <section id="collections" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="mb-10 flex flex-col items-center justify-between gap-4 md:flex-row">
           <div className="hidden w-40 md:block" />
-          <div className="text-center"><div className="mb-1 flex items-center justify-center gap-2 text-[#F5A623]"><span className="h-px w-12 bg-amber-300" />♛<span className="h-px w-12 bg-amber-300" /></div><h2 className="text-3xl font-extrabold text-[#2B1338] sm:text-4xl">Trending <span className="text-[#E08A1E]">Categories</span></h2><p className="mt-1 text-sm text-gray-600">Explore our top categories and find what you love!</p></div>
+          <div className="text-center"><div className="mb-1 flex items-center justify-center gap-2 text-[#F5A623]"><span className="h-px w-12 bg-amber-300" /><span className="h-1.5 w-1.5 rounded-full bg-[#F5A623]" /><span className="h-px w-12 bg-amber-300" /></div><h2 className="text-3xl font-extrabold text-[#2B1338] sm:text-4xl">Trending <span className="text-[#E08A1E]">Categories</span></h2><p className="mt-1 text-sm text-gray-600">Explore our top categories and find what you love!</p></div>
           <a href="#explore" className="inline-flex items-center gap-2 rounded-full border border-[#F5A623]/50 bg-[#241130] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#F5A623] hover:text-[#1B0D26]">View All Categories →</a>
         </div>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{categoryCards.map((item) => <button key={item.name} onClick={() => { setCategory(item.category); goExplore(); }} className="group relative h-52 cursor-pointer overflow-hidden rounded-2xl text-left shadow-lg"><img src={item.image} alt={item.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-110" /><span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" /><span className="absolute bottom-4 left-4 right-4 flex items-center gap-3 text-white"><span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/15 text-xl text-[#F5A623] backdrop-blur-md">{item.icon}</span><span><b className="block text-base leading-tight">{item.name}</b><small className="text-xs text-gray-300">{item.description}</small></span></span></button>)}</div>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{categoryCards.map((item) => <button key={item.name} onClick={() => { setCategory(item.category); goExplore(); }} className="group relative h-52 cursor-pointer overflow-hidden rounded-2xl text-left shadow-lg"><img src={item.image} alt={item.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-110" /><span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" /><span className="absolute bottom-4 left-4 right-4 flex items-center gap-3 text-white"><span className="h-10 w-10 overflow-hidden rounded-xl border border-white/20 bg-white/15 backdrop-blur-md"><img src={item.image} alt="" className="h-full w-full object-cover" /></span><span><b className="block text-base leading-tight">{item.name}</b><small className="text-xs text-gray-300">{item.description}</small></span></span></button>)}</div>
       </section>
 
       <section id="explore" className="bg-[#FFF9F3] px-4 py-16 sm:px-6 lg:px-8">
