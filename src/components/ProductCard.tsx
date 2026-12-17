@@ -17,18 +17,18 @@ export default function ProductCard({ product, isLoggedIn, onRequireLogin, onBuy
   };
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-900/10">
-      <div className="relative h-52 overflow-hidden bg-slate-100">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#ead6c6] bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#e6a14a] hover:shadow-xl hover:shadow-[#6d3454]/10">
+      <div className="relative h-52 overflow-hidden bg-[#f8e9dc]">
         <img src={product.thumbnail} alt={product.title} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-        <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-blue-800 shadow-sm">{product.category}</span>
+        <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#6d2b85] shadow-sm">{product.category}</span>
         <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-amber-600 shadow-sm">★ {product.rating.toFixed(1)}</span>
       </div>
       <div className="flex flex-1 flex-col p-5">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{product.techStack} · {product.fileType}</p>
-        <h3 className="mt-2 line-clamp-2 min-h-12 text-base font-extrabold leading-6 text-[#12264a]">{product.title}</h3>
-        <p className="mt-1 text-xs text-slate-500">By {product.creator}</p>
+        <p className="text-[11px] font-bold uppercase tracking-wider text-[#9a8795]">{product.techStack} · {product.fileType}</p>
+        <h3 className="mt-2 line-clamp-2 min-h-12 text-base font-extrabold leading-6 text-[#2b1b32]">{product.title}</h3>
+        <p className="mt-1 text-xs text-[#806f7c]">By {product.creator}</p>
         <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-4">
-          <div>{product.isFree ? <span className="text-lg font-black text-emerald-600">FREE</span> : <span className="text-lg font-black text-[#12264a]">₹{product.price}</span>}<p className="text-[10px] text-slate-400">Instant digital access</p></div>
+          <div>{product.isFree ? <span className="text-lg font-black text-emerald-600">FREE</span> : <span className="text-lg font-black text-[#2b1b32]">₹{product.price}</span>}<p className="text-[10px] text-[#9a8795]">Instant digital access</p></div>
           <button type="button" onClick={handleAction} className="rounded-xl bg-orange-500 px-4 py-2.5 text-xs font-extrabold text-white shadow-md shadow-orange-200 transition hover:bg-orange-600">{isLoggedIn ? (product.isFree ? "Get free" : "Buy now") : "Get access"}</button>
         </div>
       </div>
