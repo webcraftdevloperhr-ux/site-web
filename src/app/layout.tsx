@@ -4,8 +4,7 @@ import FloatingSupportWidget from "@/components/FloatingSupportWidget";
 
 export const metadata: Metadata = {
   title: "SiteMarket — Digital Products & Creator Marketplace",
-  description:
-    "Explore templates, UI kits, source codes, and e-books on SiteMarket.",
+  description: "Explore templates, UI kits, source codes, and e-books on SiteMarket.",
 };
 
 export default function RootLayout({
@@ -14,8 +13,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body className="min-h-screen bg-[#090d16] text-slate-100 antialiased">
+    <html lang="en">
+      <body className="min-h-screen bg-[#f7f9fc] text-slate-900 antialiased">
         {children}
         <FloatingSupportWidget />
       </body>
