@@ -5,11 +5,15 @@ import ProductCard from "@/components/ProductCard";
 import { DigitalProduct, INITIAL_PRODUCTS } from "@/lib/sitemarket-data";
 
 const quickCategories = [
-  ["E-Books", "▤", "bg-blue-100 text-blue-700"], ["Images", "▧", "bg-amber-100 text-amber-700"],
-  ["Banners", "✳", "bg-orange-100 text-orange-600"], ["Websites", "</>", "bg-indigo-100 text-indigo-600"],
-  ["Templates", "◇", "bg-purple-100 text-purple-600"], ["Courses", "⌑", "bg-slate-200 text-slate-800"],
-  ["Software", "▦", "bg-emerald-100 text-emerald-700"], ["Creative Assets", "✦", "bg-pink-100 text-pink-600"],
-  ["Best Deals", "%", "bg-violet-600 text-white"],
+  ["E-Books", "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=240&q=80"],
+  ["Images", "https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=240&q=80"],
+  ["Banners", "https://images.unsplash.com/photo-1558655146-9f40138edFEB?auto=format&fit=crop&w=240&q=80"],
+  ["Websites", "https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?auto=format&fit=crop&w=240&q=80"],
+  ["Templates", "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=240&q=80"],
+  ["Courses", "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=240&q=80"],
+  ["Software", "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=240&q=80"],
+  ["Creative Assets", "https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&w=240&q=80"],
+  ["Best Deals", "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=240&q=80"],
 ] as const;
 
 const categoryCards = [
@@ -52,8 +56,8 @@ export default function SiteMarketHomePage() {
           <a href="#contact" className="flex items-center gap-1.5 transition hover:text-[#F5A623]">◔ Contact</a>
         </nav>
         <div className="flex shrink-0 items-center gap-3">
-          <a href="/cart" aria-label="Shopping cart" className="relative rounded-full border border-white/15 bg-white/5 p-3 transition hover:border-[#F5A623]">🛒<span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[11px] font-bold">0</span></a>
-          <a href="/sign-in" className="flex items-center gap-2 rounded-full border border-[#F5A623] bg-[#2B1539] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#F5A623] hover:text-[#1B0D26] sm:px-5">♟ <span>Sign In</span></a>
+          <a href="/cart" aria-label="Shopping cart" className="relative rounded-full border border-white/15 bg-white/5 p-3 transition hover:border-[#F5A623]"><span aria-hidden="true">Cart</span><span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[11px] font-bold">0</span></a>
+          <a href="/sign-in" className="flex items-center gap-2 rounded-full border border-[#F5A623] bg-[#2B1539] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#F5A623] hover:text-[#1B0D26] sm:px-5"><span aria-hidden="true" className="text-[#F5A623]">●</span> <span>Sign In</span></a>
         </div>
       </div>
     </header>
@@ -75,9 +79,9 @@ export default function SiteMarketHomePage() {
           <div className="flex flex-col items-center justify-center lg:col-span-5">
             <div className="w-full max-w-md animate-[floatSite_5s_ease-in-out_infinite] rounded-3xl border border-amber-300/30 bg-gradient-to-br from-white/15 to-white/5 p-6 shadow-2xl backdrop-blur-md">
               <div className="mb-4 grid grid-cols-3 gap-3">
-                <div className="-rotate-6 transform rounded-2xl bg-gradient-to-br from-orange-400 to-amber-600 p-4 text-center shadow-lg"><span className="text-xl font-extrabold text-white">&lt;/&gt;</span><p className="mt-1 text-[11px] font-semibold text-white/90">Web Code</p></div>
-                <div className="translate-y-2 transform rounded-2xl bg-gradient-to-br from-red-500 to-rose-600 p-4 text-center shadow-lg"><span className="mx-auto block text-3xl text-white">▷</span><p className="mt-1 text-[11px] font-semibold text-white/90">Courses</p></div>
-                <div className="rotate-6 transform rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 p-4 text-center shadow-lg"><span className="mx-auto block text-3xl text-white">▧</span><p className="mt-1 text-[11px] font-semibold text-white/90">Assets</p></div>
+                <div className="-rotate-6 transform overflow-hidden rounded-2xl border border-white/20 shadow-lg"><img src="https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?auto=format&fit=crop&w=360&q=85" alt="Website design" className="h-24 w-full object-cover" /><p className="bg-orange-500 py-2 text-center text-[11px] font-bold text-white">Websites</p></div>
+                <div className="translate-y-2 transform overflow-hidden rounded-2xl border border-white/20 shadow-lg"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=360&q=85" alt="Online courses" className="h-24 w-full object-cover" /><p className="bg-rose-600 py-2 text-center text-[11px] font-bold text-white">Courses</p></div>
+                <div className="rotate-6 transform overflow-hidden rounded-2xl border border-white/20 shadow-lg"><img src="https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&w=360&q=85" alt="Creative assets" className="h-24 w-full object-cover" /><p className="bg-indigo-600 py-2 text-center text-[11px] font-bold text-white">Assets</p></div>
               </div>
               <div className="mt-2 flex items-center justify-between rounded-2xl border border-amber-400/40 bg-[#1B0D26]/80 p-4">
                 <div className="flex items-center gap-3"><BrandMark /><div><h4 className="text-sm font-bold text-white">SiteMarket Verified</h4><p className="text-xs text-amber-300">Digital Products Marketplace</p></div></div>
@@ -91,7 +95,7 @@ export default function SiteMarketHomePage() {
 
       <section id="categories" className="relative z-20 mx-auto -mt-20 max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="rounded-3xl border border-amber-900/10 bg-[#FFF9F3] p-4 shadow-xl sm:p-6"><div className="grid grid-cols-3 gap-3 sm:grid-cols-5 sm:gap-4 lg:grid-cols-9">
-          {quickCategories.map(([name, symbol, color]) => <button key={name} onClick={() => { setCategory(name === "Best Deals" ? "All" : name === "E-Books" ? "E-books" : name); goExplore(); }} className="group rounded-2xl border border-transparent bg-[#F5E6D3]/60 p-3 text-center shadow-sm transition duration-300 hover:border-[#F5A623] hover:bg-white hover:shadow-md"><span className={`mx-auto flex h-12 w-12 items-center justify-center rounded-xl text-xl font-bold transition group-hover:scale-110 ${color}`}>{symbol}</span><span className="mt-2.5 block text-xs font-bold text-gray-800">{name}</span></button>)}
+          {quickCategories.map(([name, image]) => <button key={name} onClick={() => { setCategory(name === "Best Deals" ? "All" : name === "E-Books" ? "E-books" : name); goExplore(); }} className="group rounded-2xl border border-transparent bg-[#F5E6D3]/60 p-2 text-center shadow-sm transition duration-300 hover:border-[#F5A623] hover:bg-white hover:shadow-md"><span className="mx-auto block h-14 w-14 overflow-hidden rounded-xl shadow-sm transition group-hover:scale-110"><img src={image} alt={name} className="h-full w-full object-cover" /></span><span className="mt-2.5 block text-xs font-bold text-gray-800">{name}</span></button>)}
         </div></div>
       </section>
 
