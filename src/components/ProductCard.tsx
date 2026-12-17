@@ -21,7 +21,7 @@ export default function ProductCard({ product, isLoggedIn, onRequireLogin, onBuy
       <div className="relative h-52 overflow-hidden bg-[#f8e9dc]">
         <img src={product.thumbnail} alt={product.title} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
         <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#6d2b85] shadow-sm">{product.category}</span>
-        <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-amber-600 shadow-sm">★ {product.rating.toFixed(1)}</span>
+        {product.rating > 0 && <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-amber-600 shadow-sm">★ {product.rating.toFixed(1)}</span>}
       </div>
       <div className="flex flex-1 flex-col p-5">
         <p className="text-[11px] font-bold uppercase tracking-wider text-[#9a8795]">{product.techStack} · {product.fileType}</p>
