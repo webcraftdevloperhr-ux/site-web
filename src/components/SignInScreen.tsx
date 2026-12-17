@@ -197,8 +197,21 @@ export default function SignInScreen() {
     " " + extra;
 
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center bg-gray-50 px-4 py-10 transition-colors dark:bg-gray-950">
-      <section className="w-full max-w-[420px] rounded-2xl border border-gray-200/80 bg-white p-6 shadow-sm transition-colors dark:border-gray-800 dark:bg-gray-900 sm:p-8">
+    <main className="signin-scene relative isolate flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gray-50 px-4 py-10 transition-colors dark:bg-gray-950">
+      <div className="signin-3d-backdrop" aria-hidden="true">
+        <div className="signin-aurora signin-aurora-one" />
+        <div className="signin-aurora signin-aurora-two" />
+        <div className="signin-orbit signin-orbit-one"><span /></div>
+        <div className="signin-orbit signin-orbit-two"><span /></div>
+        <div className="signin-glass-cube signin-cube-one"><i /><b /><em /></div>
+        <div className="signin-glass-cube signin-cube-two"><i /><b /><em /></div>
+        <div className="signin-glass-sphere signin-sphere-one" />
+        <div className="signin-glass-sphere signin-sphere-two" />
+        <div className="signin-particle signin-particle-one" />
+        <div className="signin-particle signin-particle-two" />
+        <div className="signin-particle signin-particle-three" />
+      </div>
+      <section className="signin-card relative z-10 w-full max-w-[420px] rounded-2xl border border-gray-200/80 bg-white p-6 shadow-sm transition-colors dark:border-gray-800 dark:bg-gray-900 sm:p-8">
         <header className="mb-6 text-center">
           <a href="/" className="mb-2 inline-flex items-center gap-1.5 text-xl font-extrabold tracking-tight text-gray-900 dark:text-white">
             SITEMARKET <span className="h-2 w-2 rounded-full bg-orange-500" />
