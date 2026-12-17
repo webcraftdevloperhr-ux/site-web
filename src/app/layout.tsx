@@ -5,6 +5,11 @@ import FloatingSupportWidget from "@/components/FloatingSupportWidget";
 export const metadata: Metadata = {
   title: "SiteMarket — Digital Products & Creator Marketplace",
   description: "Explore templates, UI kits, source codes, and e-books on SiteMarket.",
+  icons: {
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+    apple: "/icon.svg",
+  },
 };
 
 export default function RootLayout({
