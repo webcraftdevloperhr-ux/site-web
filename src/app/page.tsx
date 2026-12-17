@@ -31,12 +31,13 @@ export default function SiteMarketHomePage() {
   const [category, setCategory] = useState("All");
   const [search, setSearch] = useState("");
   const [priceType, setPriceType] = useState<"all" | "free" | "paid">("all");
+  const [sortBy, setSortBy] = useState("popular");
   const filteredProducts = useMemo(() => INITIAL_PRODUCTS.filter((product) => {
     const matchesCategory = category === "All" || product.category === category;
     const matchesSearch = (product.title + " " + product.creator + " " + product.techStack).toLowerCase().includes(search.toLowerCase());
     const matchesPrice = priceType === "all" || (priceType === "free" ? product.isFree : !product.isFree);
     return matchesCategory && matchesSearch && matchesPrice && product.approvalStatus === "approved";
-  }), [category, search, priceType]);
+  }).sort((a,b) => sortBy === "newest" ? b.id.localeCompare(a.id) : sortBy === "price-low" ? a.price-b.price : sortBy === "price-high" ? b.price-a.price : b.rating-a.rating), [category, search, priceType, sortBy]);
   const goExplore = () => document.getElementById("explore")?.scrollIntoView({ behavior: "smooth" });
   const requireSignIn = () => window.location.assign("/sign-in?next=checkout");
 
@@ -111,7 +112,7 @@ export default function SiteMarketHomePage() {
       <section id="explore" className="bg-[#FFF9F3] px-4 py-16 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end"><div><small className="font-extrabold tracking-[2px] text-[#D77727]">THE MARKETPLACE</small><h2 className="my-2 text-3xl font-black tracking-tight text-[#2B1338]">Explore Digital Products</h2><p className="text-sm text-gray-600">Discover resources made to help you create, launch and grow.</p></div><span className="rounded-full bg-[#F7E6D5] px-4 py-2 text-xs font-extrabold text-[#6A3D50]">{filteredProducts.length} products available</span></div>
-          <div className="my-7 flex flex-col justify-between gap-4 sm:flex-row"><div className="flex flex-wrap gap-2">{["All", "Templates", "UI Kits", "Source Codes", "E-books"].map((item) => <button key={item} onClick={() => setCategory(item)} className={`rounded-full border px-4 py-2.5 text-xs font-bold transition ${category === item ? "border-[#2B1539] bg-[#2B1539] text-white" : "border-[#ead6c6] bg-white text-[#594558] hover:border-[#F5A623]"}`}>{item}</button>)}</div><select value={priceType} onChange={(event) => setPriceType(event.target.value as "all" | "free" | "paid")} className="rounded-xl border border-[#ead6c6] bg-white px-4 py-2 text-sm text-[#594558]"><option value="all">All prices</option><option value="free">Free</option><option value="paid">Paid</option></select></div>
+          <div className="my-7 flex flex-col justify-between gap-4 sm:flex-row"><div className="flex flex-wrap gap-2">{["All", "E-books", "Images", "Banners", "Websites", "Templates", "Courses", "Software", "Creative Assets", "UI Kits", "Source Codes"].map((item) => <button key={item} onClick={() => setCategory(item)} className={`rounded-full border px-4 py-2.5 text-xs font-bold transition ${category === item ? "border-[#2B1539] bg-[#2B1539] text-white" : "border-[#ead6c6] bg-white text-[#594558] hover:border-[#F5A623]"}`}>{item}</button>)}</div><div className="flex flex-wrap gap-2"><select value={priceType} onChange={(event) => setPriceType(event.target.value as "all" | "free" | "paid")} className="rounded-xl border border-[#ead6c6] bg-white px-4 py-2 text-sm text-[#594558]"><option value="all">All prices</option><option value="free">Free</option><option value="paid">Paid</option></select><select value={sortBy} onChange={(event) => setSortBy(event.target.value)} className="rounded-xl border border-[#ead6c6] bg-white px-4 py-2 text-sm text-[#594558]"><option value="popular">Top rated</option><option value="newest">Newest</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></div></div>
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{filteredProducts.map((product: DigitalProduct) => <ProductCard key={product.id} product={product} isLoggedIn={false} onRequireLogin={requireSignIn} onBuyOrClaim={requireSignIn} />)}</div>
           {filteredProducts.length === 0 && <p className="py-12 text-center text-[#725b6e]">No products found. Try another search or category.</p>}
         </div>
