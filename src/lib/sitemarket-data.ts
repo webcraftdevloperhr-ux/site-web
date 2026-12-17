@@ -4,7 +4,7 @@ export interface DigitalProduct {
   id: string;
   title: string;
   creator: string;
-  category: "Templates" | "UI Kits" | "Source Codes" | "E-books";
+  category: "Templates" | "UI Kits" | "Source Codes" | "E-books" | "Images" | "Banners" | "Websites" | "Courses" | "Software" | "Creative Assets";
   techStack: string;
   fileType: "ZIP" | "PDF" | "FIG";
   price: number;
@@ -72,6 +72,90 @@ export const INITIAL_PRODUCTS: DigitalProduct[] = [
     approvalStatus: "approved",
   },
   {
+    id: "prod-5",
+    title: "Premium Social Media Photo Bundle",
+    creator: "PixelStock Studio",
+    category: "Images",
+    techStack: "JPG + PNG · 40 images",
+    fileType: "ZIP",
+    price: 199,
+    isFree: false,
+    rating: 4.8,
+    previewUrl: "/preview/images",
+    thumbnail: "https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=800&q=80",
+    approvalStatus: "approved",
+  },
+  {
+    id: "prod-6",
+    title: "Modern Marketing Banner Pack",
+    creator: "Creative Orbit",
+    category: "Banners",
+    techStack: "PSD + PNG · 24 designs",
+    fileType: "ZIP",
+    price: 249,
+    isFree: false,
+    rating: 4.7,
+    previewUrl: "/preview/banners",
+    thumbnail: "https://images.unsplash.com/photo-1558655146-9f40138edFEB?auto=format&fit=crop&w=800&q=80",
+    approvalStatus: "approved",
+  },
+  {
+    id: "prod-7",
+    title: "Business Website Starter",
+    creator: "WebCraft Studio",
+    category: "Websites",
+    techStack: "Next.js + Tailwind",
+    fileType: "ZIP",
+    price: 599,
+    isFree: false,
+    rating: 4.9,
+    previewUrl: "/preview/websites",
+    thumbnail: "https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?auto=format&fit=crop&w=800&q=80",
+    approvalStatus: "approved",
+  },
+  {
+    id: "prod-8",
+    title: "Freelancing Skills Video Course",
+    creator: "LearnBetter",
+    category: "Courses",
+    techStack: "Video lessons + PDF",
+    fileType: "ZIP",
+    price: 399,
+    isFree: false,
+    rating: 4.8,
+    previewUrl: "/preview/courses",
+    thumbnail: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80",
+    approvalStatus: "approved",
+  },
+  {
+    id: "prod-9",
+    title: "Creator Productivity Toolkit",
+    creator: "ToolNest",
+    category: "Software",
+    techStack: "Windows + Web",
+    fileType: "ZIP",
+    price: 0,
+    isFree: true,
+    rating: 4.6,
+    previewUrl: "/preview/software",
+    thumbnail: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80",
+    approvalStatus: "approved",
+  },
+  {
+    id: "prod-10",
+    title: "Creative Brand Identity Kit",
+    creator: "Studio Palette",
+    category: "Creative Assets",
+    techStack: "AI + SVG + PNG",
+    fileType: "ZIP",
+    price: 349,
+    isFree: false,
+    rating: 4.9,
+    previewUrl: "/preview/creative",
+    thumbnail: "https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&w=800&q=80",
+    approvalStatus: "approved",
+  },
+  {
     id: "prod-4",
     title: "Agency Portfolio Multi-Page Template",
     creator: "PixelGrid",
@@ -84,7 +168,7 @@ export const INITIAL_PRODUCTS: DigitalProduct[] = [
     previewUrl: "https://example.com/preview/agency-tpl",
     thumbnail:
       "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=800&q=80",
-    approvalStatus: "pending",
+    approvalStatus: "approved",
   },
 ];
 
