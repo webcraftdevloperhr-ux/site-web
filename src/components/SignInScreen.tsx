@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 
 type FormMode = "signin" | "signup";
+type FormErrors = { email?: string; password?: string };
 
 function roleDestination(role: string) {
   if (role === "admin") return "/admin/dashboard";
@@ -29,6 +30,7 @@ export default function SignInScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<FormErrors>({});
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -73,6 +75,14 @@ export default function SignInScreen() {
     event.preventDefault();
     setError("");
     setMessage("");
+    const nextErrors: FormErrors = {};
+    const cleanEmail = email.trim();
+    if (!cleanEmail) nextErrors.email = "Email address is required.";
+    else if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(cleanEmail)) nextErrors.email = "Please enter a valid email address.";
+    if (!password) nextErrors.password = "Password is required.";
+    else if (password.length < 8) nextErrors.password = "Password must be at least 8 characters long.";
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
     setBusy(true);
 
     try {
@@ -246,7 +256,7 @@ export default function SignInScreen() {
           {!recoveryMode && (
             <div>
               <label htmlFor="email" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">Email address</label>
-              <input id="email" name="email" type="email" autoComplete="email" required value={email} onChange={(event) => { setEmail(event.target.value); setMessage(""); }} placeholder="you@example.com" className={inputClass()} />
+              <input id="email" name="email" type="email" autoComplete="email" required value={email} onChange={(event) => { setEmail(event.target.value); setMessage(""); setFieldErrors((previous) => ({ ...previous, email: undefined })); }} placeholder="you@example.com" className={inputClass()} />
             </div>
           )}
 
@@ -262,7 +272,7 @@ export default function SignInScreen() {
                 {mode === "signin" && <button type="button" onClick={sendResetLink} disabled={busy} className="text-xs font-medium text-orange-600 hover:text-orange-700 dark:text-orange-400 dark:hover:text-orange-300">Forgot password?</button>}
               </div>
               <div className="relative">
-                <input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} minLength={8} required value={password} onChange={(event) => { setPassword(event.target.value); setMessage(""); }} placeholder="Enter your password" className={inputClass(false, "pr-14")} />
+                <input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} minLength={8} required value={password} onChange={(event) => { setPassword(event.target.value); setMessage(""); setFieldErrors((previous) => ({ ...previous, password: undefined })); }} placeholder="Enter your password" className={inputClass(false, "pr-14")} />
                 <button type="button" onClick={() => setShowPassword((previous) => !previous)} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200">{showPassword ? "Hide" : "Show"}</button>
               </div>
             </div>
