@@ -21,6 +21,8 @@ export default function SignInScreen() {
   const [storeName, setStoreName] = useState("");
   const [storeDescription, setStoreDescription] = useState("");
   const [email, setEmail] = useState("");
+  const [pendingVerificationEmail, setPendingVerificationEmail] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [recoveryMode, setRecoveryMode] = useState(false);
@@ -30,9 +32,21 @@ export default function SignInScreen() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get("confirmed") === "1") setMessage("Email verified. Sign in to open your SiteMarket account.");
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    if (params.get("confirmed") === "1") setMessage("Email verified successfully. You can now sign in to SiteMarket.");
     if (params.get("intent") === "seller") setMessage("Create or sign in to your customer account first. You can submit a seller application from your private account area.");
-    if (params.get("mode") === "recovery") setRecoveryMode(true);
+    if (params.get("mode") === "recovery" || hash.get("type") === "recovery") setRecoveryMode(true);
+
+    const supabase = getSupabaseBrowserClient();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") {
+        setRecoveryMode(true);
+        setMode("signin");
+        setError("");
+        setMessage("Choose a new password for your SiteMarket account.");
+      }
+    });
+    return () => subscription.unsubscribe();
   }, []);
 
   const openDashboard = async (userId: string) => {
@@ -65,12 +79,17 @@ export default function SignInScreen() {
       const supabase = getSupabaseBrowserClient();
 
       if (recoveryMode) {
+        if (password.length < 8) throw new Error("Use a password with at least 8 characters.");
+        if (password !== confirmPassword) throw new Error("The passwords do not match.");
         const { error: updateError } = await supabase.auth.updateUser({ password });
         if (updateError) throw updateError;
+        await supabase.auth.signOut();
         setRecoveryMode(false);
         setPassword("");
-        setMessage("Your password has been updated. Please sign in.");
+        setConfirmPassword("");
+        setMessage("Your password has been changed successfully. Please sign in with your new password.");
         setMode("signin");
+        window.history.replaceState({}, document.title, window.location.pathname);
         return;
       }
 
@@ -92,7 +111,8 @@ export default function SignInScreen() {
         if (data.session && data.user) {
           await openDashboard(data.user.id);
         } else {
-          setMessage("Your account has been created. Check your email for the verification link, then sign in here.");
+          setPendingVerificationEmail(email.trim().toLowerCase());
+          setMessage("Your account has been created. Open the verification email sent to " + email.trim().toLowerCase() + ". After verifying, return here and sign in.");
         }
       } else {
         const { data, error: signinError } = await supabase.auth.signInWithPassword({
@@ -105,6 +125,32 @@ export default function SignInScreen() {
     } catch (caught) {
       const detail = caught instanceof Error ? caught.message : "Something went wrong. Please try again.";
       setError(detail);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const resendVerificationEmail = async () => {
+    const targetEmail = pendingVerificationEmail || email.trim().toLowerCase();
+    if (!targetEmail) {
+      setError("Enter the email address you used to create your account.");
+      return;
+    }
+    setError("");
+    setMessage("");
+    setBusy(true);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { error: resendError } = await supabase.auth.resend({
+        type: "signup",
+        email: targetEmail,
+        options: { emailRedirectTo: window.location.origin + "/sign-in?confirmed=1" },
+      });
+      if (resendError) throw resendError;
+      setPendingVerificationEmail(targetEmail);
+      setMessage("A new verification email has been requested for " + targetEmail + ". Check your inbox and spam folder.");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to resend the verification email.");
     } finally {
       setBusy(false);
     }
@@ -192,10 +238,14 @@ export default function SignInScreen() {
                 </>}
               </>}
               {!recoveryMode && <div><label htmlFor="email" className="mb-2 block text-xs font-bold text-slate-700">Email address</label><input id="email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10" /></div>}
-              {recoveryMode && <div><label htmlFor="newPassword" className="mb-2 block text-xs font-bold text-slate-700">New password</label><input id="newPassword" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 8 characters" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10" /></div>}
+              {recoveryMode && <>
+                <div><label htmlFor="newPassword" className="mb-2 block text-xs font-bold text-slate-700">New password</label><input id="newPassword" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 8 characters" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10" /></div>
+                <div><label htmlFor="confirmNewPassword" className="mb-2 block text-xs font-bold text-slate-700">Confirm new password</label><input id="confirmNewPassword" type="password" autoComplete="new-password" minLength={8} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Re-enter your new password" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10" /></div>
+              </>}
               {!recoveryMode && <div><div className="mb-2 flex items-center justify-between"><label htmlFor="password" className="block text-xs font-bold text-slate-700">Password</label>{mode === "signin" && <button type="button" onClick={sendResetLink} disabled={busy} className="text-xs font-bold text-blue-700 hover:text-orange-600">Forgot password?</button>}</div><div className="relative"><input id="password" type={showPassword ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 pr-14 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10" /><button type="button" onClick={() => setShowPassword((value) => !value)} className="absolute inset-y-0 right-3 my-auto h-9 px-2 text-xs font-bold text-slate-500">{showPassword ? "Hide" : "Show"}</button></div>{mode === "signup" && <p className="mt-2 text-[11px] text-slate-400">Use at least 8 characters.</p>}</div>}
-              <button type="submit" disabled={busy} className="flex w-full items-center justify-center rounded-xl bg-orange-500 px-5 py-4 text-sm font-extrabold text-white shadow-lg shadow-orange-500/20 transition hover:-translate-y-0.5 hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60">{busy ? "Please wait..." : recoveryMode ? "Update password" : mode === "signin" ? "Sign in to your account  →" : "Create customer account  →"}</button>
+              <button type="submit" disabled={busy} className="flex w-full items-center justify-center rounded-xl bg-orange-500 px-5 py-4 text-sm font-extrabold text-white shadow-lg shadow-orange-500/20 transition hover:-translate-y-0.5 hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60">{busy ? "Please wait..." : recoveryMode ? "Update password" : mode === "signin" ? "Sign in to your account  →" : "Create account  →"}</button>
             </form>
+            {!recoveryMode && pendingVerificationEmail && <button type="button" onClick={resendVerificationEmail} disabled={busy} className="mt-4 w-full rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-bold text-blue-800 disabled:opacity-60">{busy ? "Please wait..." : "Resend verification email"}</button>}
 
             {!recoveryMode && <div className="mt-7 rounded-xl border border-slate-200 bg-slate-50 p-4"><p className="text-xs font-bold text-slate-700">One secure account. The right workspace.</p><p className="mt-1 text-xs leading-5 text-slate-500">Choose Customer or Seller while creating your account. Seller applications are reviewed by the SiteMarket admin; admin access is never self-selected on this page.</p></div>}
             {recoveryMode && <button type="button" onClick={() => { setRecoveryMode(false); setPassword(""); }} className="mt-5 w-full text-center text-sm font-bold text-blue-700 hover:text-orange-600">Back to sign in</button>}
