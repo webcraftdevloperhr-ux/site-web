@@ -137,3 +137,40 @@ button{cursor:pointer}
   background-repeat:no-repeat;
 }
 .hero-backdrop{display:none!important}
+
+
+/* Lightweight animated 3D atmosphere for the sign-in screen */
+.signin-scene{background:radial-gradient(ellipse at 50% 48%,#fff8ee 0%,#f8e9ff 48%,#eee8ff 100%);isolation:isolate}
+.signin-3d-backdrop{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;perspective:1000px;background:radial-gradient(circle at 15% 20%,#ffbf6730,transparent 28%),radial-gradient(circle at 85% 78%,#9b70ff30,transparent 30%)}
+.signin-aurora{position:absolute;width:55vw;height:55vw;max-width:760px;max-height:760px;border-radius:50%;filter:blur(75px);opacity:.45;transform:translate3d(0,0,0);animation:signinAurora 16s ease-in-out infinite alternate}
+.signin-aurora-one{left:-18%;top:-30%;background:radial-gradient(circle,#f8a83c 0%,#f4a0b9 38%,transparent 70%)}
+.signin-aurora-two{right:-20%;bottom:-35%;background:radial-gradient(circle,#9474ed 0%,#b9a6ff 42%,transparent 70%);animation-delay:-7s}
+.signin-orbit{position:absolute;width:min(58vw,680px);height:min(58vw,680px);left:50%;top:50%;border:1px solid #ffffffb8;border-radius:50%;transform-style:preserve-3d;box-shadow:0 0 50px #a77bdf16,inset 0 0 45px #f5a84b13}
+.signin-orbit-one{transform:translate(-50%,-50%) rotateX(68deg) rotateZ(-24deg);animation:signinOrbit 28s linear infinite}
+.signin-orbit-two{width:min(72vw,850px);height:min(72vw,850px);transform:translate(-50%,-50%) rotateX(72deg) rotateZ(38deg);border-color:#d4c3f16b;animation:signinOrbitReverse 34s linear infinite}
+.signin-orbit span{position:absolute;left:13%;top:17%;width:13px;height:13px;border-radius:50%;background:#ffad42;box-shadow:0 0 24px 7px #ffb34b88}
+.signin-orbit-two span{left:78%;top:70%;background:#9675ed;box-shadow:0 0 24px 7px #9675ed88}
+.signin-glass-cube{position:absolute;width:76px;height:76px;transform-style:preserve-3d;animation:signinCube 13s ease-in-out infinite}
+.signin-glass-cube i,.signin-glass-cube b,.signin-glass-cube em{position:absolute;inset:0;display:block;border:1px solid #ffffffd9;background:linear-gradient(135deg,#ffffff70,#bda8ec24);box-shadow:inset 0 0 25px #ffffff55;backdrop-filter:blur(4px)}
+.signin-glass-cube i{transform:translateZ(38px)}
+.signin-glass-cube b{transform:rotateY(90deg) translateZ(38px)}
+.signin-glass-cube em{transform:rotateX(90deg) translateZ(38px)}
+.signin-cube-one{left:12%;top:24%;transform:rotateX(-25deg) rotateY(38deg);animation-delay:-3s}
+.signin-cube-two{right:13%;bottom:20%;width:48px;height:48px;transform:rotateX(35deg) rotateY(-32deg);animation-duration:17s;animation-delay:-8s}
+.signin-cube-two i{transform:translateZ(24px)}.signin-cube-two b{transform:rotateY(90deg) translateZ(24px)}.signin-cube-two em{transform:rotateX(90deg) translateZ(24px)}
+.signin-glass-sphere{position:absolute;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff 0%,#ffffffa8 9%,#f5c5ff77 28%,#9274d744 66%,#8064c122 100%);border:1px solid #ffffffc9;box-shadow:inset -12px -15px 28px #8064c126,0 20px 55px #7651bd20;backdrop-filter:blur(3px);animation:signinSphere 9s ease-in-out infinite}
+.signin-sphere-one{width:112px;height:112px;right:16%;top:15%}
+.signin-sphere-two{width:58px;height:58px;left:17%;bottom:15%;animation-delay:-4s}
+.signin-particle{position:absolute;width:7px;height:7px;border-radius:50%;background:#ffb044;box-shadow:0 0 18px 5px #ffb04477;animation:signinParticle 8s ease-in-out infinite}
+.signin-particle-one{left:28%;top:16%}.signin-particle-two{right:28%;top:68%;background:#a58af3;box-shadow:0 0 18px 5px #a58af377;animation-delay:-3s}.signin-particle-three{left:74%;top:28%;width:5px;height:5px;animation-delay:-5s}
+.signin-card{background:rgba(255,255,255,.88)!important;border-color:#ffffffc9!important;box-shadow:0 30px 90px #4d32601f,0 8px 28px #ed9d4b1b,inset 0 1px 0 #ffffff!important;backdrop-filter:blur(22px)}
+.dark .signin-scene{background:radial-gradient(ellipse at 50% 48%,#261a35 0%,#15101f 55%,#0b0a13 100%)}
+.dark .signin-card{background:rgba(24,19,34,.86)!important;border-color:#ffffff20!important;box-shadow:0 30px 90px #0008,inset 0 1px 0 #ffffff14!important}
+@keyframes signinAurora{0%{transform:translate3d(-3%,0,0) scale(.9)}100%{transform:translate3d(8%,10%,0) scale(1.12)}}
+@keyframes signinOrbit{from{transform:translate(-50%,-50%) rotateX(68deg) rotateZ(-24deg)}to{transform:translate(-50%,-50%) rotateX(68deg) rotateZ(336deg)}}
+@keyframes signinOrbitReverse{from{transform:translate(-50%,-50%) rotateX(72deg) rotateZ(38deg)}to{transform:translate(-50%,-50%) rotateX(72deg) rotateZ(-322deg)}}
+@keyframes signinCube{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -24px;rotate:18deg}}
+@keyframes signinSphere{0%,100%{translate:0 0;scale:1}50%{translate:0 -20px;scale:1.06}}
+@keyframes signinParticle{0%,100%{translate:0 0;opacity:.35}50%{translate:0 -34px;opacity:1}}
+@media(max-width:640px){.signin-cube-one{left:-3%;top:16%;scale:.7}.signin-cube-two{right:-2%;bottom:13%;scale:.75}.signin-sphere-one{right:-5%;top:12%;scale:.7}.signin-sphere-two{left:-2%;bottom:10%;scale:.75}.signin-orbit-one{width:115vw;height:115vw}.signin-orbit-two{width:135vw;height:135vw}}
+@media(prefers-reduced-motion:reduce){.signin-aurora,.signin-orbit,.signin-orbit-two,.signin-glass-cube,.signin-glass-sphere,.signin-particle{animation:none!important}}
