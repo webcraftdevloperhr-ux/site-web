@@ -7,9 +7,55 @@ html { scroll-behavior: smooth; }
 body {
   min-height: 100vh;
   margin: 0;
-  background: #f7f9fc;
-  color: #0f172a;
+  background: #f7f1e8;
+  color: #2b1b32;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 button, a, input, select { -webkit-tap-highlight-color: transparent; }
-::selection { background: #fed7aa; color: #10264d; }
+::selection { background: #f4b183; color: #24152f; }
+
+/* SiteMarket motion system */
+@keyframes sm-rise {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes sm-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-12px) rotate(.5deg); }
+}
+@keyframes sm-glow {
+  0%, 100% { opacity: .45; transform: scale(.96); }
+  50% { opacity: .8; transform: scale(1.04); }
+}
+@keyframes sm-marquee-pulse {
+  0%, 100% { opacity: .78; }
+  50% { opacity: 1; }
+}
+header { animation: sm-rise .65s ease-out both; }
+main > section { animation: sm-rise .8s cubic-bezier(.2,.75,.25,1) both; }
+main > section:nth-child(2) { animation-delay: .08s; }
+main > section:nth-child(3) { animation-delay: .14s; }
+main > section:nth-child(4) { animation-delay: .2s; }
+main > section:nth-child(5) { animation-delay: .26s; }
+main > section:nth-child(6) { animation-delay: .32s; }
+main > section:nth-child(7) { animation-delay: .38s; }
+.hero-art { animation: sm-float 6s ease-in-out infinite; }
+.hero-art > div:first-child { animation: sm-glow 5s ease-in-out infinite; }
+main section a, main section button, header a {
+  transition: transform .25s ease, box-shadow .25s ease, background-color .25s ease, border-color .25s ease;
+}
+main section button:hover, main section a:hover { transform: translateY(-3px); }
+main section img { transition: transform .65s cubic-bezier(.2,.7,.2,1), filter .4s ease; }
+main section img:hover { filter: saturate(1.08); }
+main section .group:hover img { transform: scale(1.06); }
+main section .rounded-2xl, main section .rounded-3xl { transition: box-shadow .3s ease, border-color .3s ease, transform .3s ease; }
+main section .rounded-2xl:hover, main section .rounded-3xl:hover { box-shadow: 0 18px 45px rgba(36,21,47,.12); }
+input:focus, select:focus { box-shadow: 0 0 0 4px rgba(217,119,69,.14); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
