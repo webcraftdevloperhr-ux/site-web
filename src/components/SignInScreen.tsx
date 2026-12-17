@@ -78,7 +78,7 @@ export default function SignInScreen() {
     const nextErrors: FormErrors = {};
     const cleanEmail = email.trim();
     if (!cleanEmail) nextErrors.email = "Email address is required.";
-    else if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(cleanEmail)) nextErrors.email = "Please enter a valid email address.";
+    else if (!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(cleanEmail)) nextErrors.email = "Please enter a valid email address.";
     if (!password) nextErrors.password = "Password is required.";
     else if (password.length < 8) nextErrors.password = "Password must be at least 8 characters long.";
     setFieldErrors(nextErrors);
@@ -256,7 +256,8 @@ export default function SignInScreen() {
           {!recoveryMode && (
             <div>
               <label htmlFor="email" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">Email address</label>
-              <input id="email" name="email" type="email" autoComplete="email" required value={email} onChange={(event) => { setEmail(event.target.value); setMessage(""); setFieldErrors((previous) => ({ ...previous, email: undefined })); }} placeholder="you@example.com" className={inputClass()} />
+              <input id="email" name="email" type="email" autoComplete="email" required value={email} onChange={(event) => { setEmail(event.target.value); setMessage(""); setFieldErrors((previous) => ({ ...previous, email: undefined })); }} placeholder="you@example.com" aria-invalid={Boolean(fieldErrors.email)} aria-describedby={fieldErrors.email ? "email-error" : undefined} className={inputClass(Boolean(fieldErrors.email))} />
+              {fieldErrors.email && <p id="email-error" role="alert" className="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400">{fieldErrors.email}</p>}
             </div>
           )}
 
@@ -272,9 +273,10 @@ export default function SignInScreen() {
                 {mode === "signin" && <button type="button" onClick={sendResetLink} disabled={busy} className="text-xs font-medium text-orange-600 hover:text-orange-700 dark:text-orange-400 dark:hover:text-orange-300">Forgot password?</button>}
               </div>
               <div className="relative">
-                <input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} minLength={8} required value={password} onChange={(event) => { setPassword(event.target.value); setMessage(""); setFieldErrors((previous) => ({ ...previous, password: undefined })); }} placeholder="Enter your password" className={inputClass(false, "pr-14")} />
+                <input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} minLength={8} required value={password} onChange={(event) => { setPassword(event.target.value); setMessage(""); setFieldErrors((previous) => ({ ...previous, password: undefined })); }} placeholder="Enter your password" aria-invalid={Boolean(fieldErrors.password)} aria-describedby={fieldErrors.password ? "password-error" : undefined} className={inputClass(Boolean(fieldErrors.password), "pr-14")} />
                 <button type="button" onClick={() => setShowPassword((previous) => !previous)} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200">{showPassword ? "Hide" : "Show"}</button>
               </div>
+              {fieldErrors.password && <p id="password-error" role="alert" className="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400">{fieldErrors.password}</p>}
             </div>
           )}
 
