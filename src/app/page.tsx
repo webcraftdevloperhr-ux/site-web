@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ProductCard from "@/components/ProductCard";
-import { DigitalProduct, INITIAL_PRODUCTS } from "@/lib/sitemarket-data";
+import { DigitalProduct, INITIAL_PRODUCTS, mapPublishedProduct } from "@/lib/sitemarket-data";
+import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 
 const quickCategories = [
   ["E-Books", "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=240&q=80"],
@@ -32,12 +33,29 @@ export default function SiteMarketHomePage() {
   const [search, setSearch] = useState("");
   const [priceType, setPriceType] = useState<"all" | "free" | "paid">("all");
   const [sortBy, setSortBy] = useState("popular");
-  const filteredProducts = useMemo(() => INITIAL_PRODUCTS.filter((product) => {
+  const [publishedProducts, setPublishedProducts] = useState<DigitalProduct[]>([]);
+  useEffect(() => {
+    let active = true;
+    try {
+      getSupabaseBrowserClient()
+        .from("products")
+        .select("id,title,category,price,cover_image_url,description,sellers(store_name)")
+        .eq("status", "published")
+        .order("created_at", { ascending: false })
+        .limit(60)
+        .then(({ data, error }) => {
+          if (active && !error && data) setPublishedProducts(data.map((row) => mapPublishedProduct(row as Parameters<typeof mapPublishedProduct>[0])));
+        });
+    } catch { /* The static catalogue remains available if Supabase is not configured. */ }
+    return () => { active = false; };
+  }, []);
+  const catalogProducts = useMemo(() => [...publishedProducts, ...INITIAL_PRODUCTS], [publishedProducts]);
+  const filteredProducts = useMemo(() => catalogProducts.filter((product) => {
     const matchesCategory = category === "All" || product.category === category;
     const matchesSearch = (product.title + " " + product.creator + " " + product.techStack).toLowerCase().includes(search.toLowerCase());
     const matchesPrice = priceType === "all" || (priceType === "free" ? product.isFree : !product.isFree);
     return matchesCategory && matchesSearch && matchesPrice && product.approvalStatus === "approved";
-  }).sort((a,b) => sortBy === "newest" ? b.id.localeCompare(a.id) : sortBy === "price-low" ? a.price-b.price : sortBy === "price-high" ? b.price-a.price : b.rating-a.rating), [category, search, priceType, sortBy]);
+  }).sort((a,b) => sortBy === "newest" ? b.id.localeCompare(a.id) : sortBy === "price-low" ? a.price-b.price : sortBy === "price-high" ? b.price-a.price : b.rating-a.rating), [catalogProducts, category, search, priceType, sortBy]);
   const goExplore = () => document.getElementById("explore")?.scrollIntoView({ behavior: "smooth" });
   const requireSignIn = () => window.location.assign("/sign-in?next=checkout");
 
