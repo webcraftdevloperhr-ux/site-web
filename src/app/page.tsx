@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import ProductCard from "@/components/ProductCard";
+import SiteMarketHeader from "@/components/SiteMarketHeader";
 import { DigitalProduct, INITIAL_PRODUCTS, mapPublishedProduct } from "@/lib/sitemarket-data";
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { readCart } from "@/lib/cart";
@@ -72,26 +73,7 @@ export default function SiteMarketHomePage() {
   const requireSignIn = () => window.location.assign("/sign-in?next=checkout");
 
   return <div id="top" className="min-h-screen overflow-x-hidden bg-[#FDF6EE] text-[#1E132A]">
-    <header className="sticky top-0 z-50 border-b border-white/10 bg-[#1B0D26]/95 text-white shadow-xl backdrop-blur-md">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <a href="#top" className="group flex shrink-0 items-center gap-3" aria-label="SiteMarket home">
-          <BrandMark />
-          <span><b className="block text-xl font-extrabold leading-none tracking-tight"><span className="text-white">Site</span><span className="text-[#F5A623]">Market</span></b><small className="mt-1 block text-[10px] uppercase tracking-[.22em] text-amber-200/80">Buy · Sell · Grow</small></span>
-        </a>
-        <nav className="hidden items-center gap-5 text-sm font-medium text-gray-200 xl:flex">
-          <a href="#top" className="flex items-center gap-2 rounded-full border border-[#F5A623]/60 bg-[#2E183D] px-4 py-2 text-white">Home</a>
-          <a href="#categories" className="flex items-center gap-1.5 transition hover:text-[#F5A623]">Categories⌄</a>
-          <a href="#explore" className="flex items-center gap-1.5 transition hover:text-[#F5A623]">Best Deals</a>
-          <a href="#masterclass" className="flex items-center gap-1.5 transition hover:text-[#F5A623]">Masterclass</a>
-          <a href="#collections" className="flex items-center gap-1.5 transition hover:text-[#F5A623]">Collections</a>
-          <a href="#contact" className="flex items-center gap-1.5 transition hover:text-[#F5A623]">Contact</a>
-        </nav>
-        <div className="flex shrink-0 items-center gap-3">
-          <a href="/cart" aria-label="Shopping cart" className="relative rounded-full border border-white/15 bg-white/5 p-3 transition hover:border-[#F5A623]"><span aria-hidden="true">Cart</span><span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-bold">{cartCount}</span></a>
-          <a href="/sign-in" className="flex items-center gap-2 rounded-full border border-[#F5A623] bg-[#2B1539] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#F5A623] hover:text-[#1B0D26] sm:px-5"><span aria-hidden="true" className="text-[#F5A623]">●</span> <span>Sign In</span></a>
-        </div>
-      </div>
-    </header>
+    <SiteMarketHeader cartCount={cartCount} onSearch={setSearch} />
 
     <main>
       <section className="relative overflow-hidden bg-[radial-gradient(circle_at_75%_40%,#5B2A59_0%,#2B1338_55%,#1A0B24_100%)] pb-36 pt-12 text-white">
