@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import ProductCard from "@/components/ProductCard";
 import { DigitalProduct, INITIAL_PRODUCTS, mapPublishedProduct } from "@/lib/sitemarket-data";
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
+import { readCart } from "@/lib/cart";
 
 const quickCategories = [
   ["E-Books", "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=240&q=80"],
@@ -34,6 +35,17 @@ export default function SiteMarketHomePage() {
   const [priceType, setPriceType] = useState<"all" | "free" | "paid">("all");
   const [sortBy, setSortBy] = useState("popular");
   const [publishedProducts, setPublishedProducts] = useState<DigitalProduct[]>([]);
+  const [cartCount, setCartCount] = useState(0);
+  useEffect(() => {
+    const syncCart = () => setCartCount(readCart().length);
+    syncCart();
+    window.addEventListener("sitemarket-cart-updated", syncCart);
+    window.addEventListener("storage", syncCart);
+    return () => {
+      window.removeEventListener("sitemarket-cart-updated", syncCart);
+      window.removeEventListener("storage", syncCart);
+    };
+  }, []);
   useEffect(() => {
     let active = true;
     try {
@@ -75,7 +87,7 @@ export default function SiteMarketHomePage() {
           <a href="#contact" className="flex items-center gap-1.5 transition hover:text-[#F5A623]">Contact</a>
         </nav>
         <div className="flex shrink-0 items-center gap-3">
-          <a href="/cart" aria-label="Shopping cart" className="relative rounded-full border border-white/15 bg-white/5 p-3 transition hover:border-[#F5A623]"><span aria-hidden="true">Cart</span><span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[11px] font-bold">0</span></a>
+          <a href="/cart" aria-label="Shopping cart" className="relative rounded-full border border-white/15 bg-white/5 p-3 transition hover:border-[#F5A623]"><span aria-hidden="true">Cart</span><span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-bold">{cartCount}</span></a>
           <a href="/sign-in" className="flex items-center gap-2 rounded-full border border-[#F5A623] bg-[#2B1539] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#F5A623] hover:text-[#1B0D26] sm:px-5"><span aria-hidden="true" className="text-[#F5A623]">●</span> <span>Sign In</span></a>
         </div>
       </div>
