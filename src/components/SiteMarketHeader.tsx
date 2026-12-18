@@ -62,9 +62,10 @@ export default function SiteMarketHeader({
         </div>
       </div>
       <nav aria-label="Main navigation" className="mx-auto hidden max-w-7xl items-center gap-6 px-6 pb-3 text-xs font-medium text-gray-300 md:flex lg:px-8">
-        <a href="#top" className="hover:text-amber-300">Home</a>
-        <a href="#categories" className="hover:text-amber-300">Categories</a>
-        <a href="#explore" className="hover:text-amber-300">Best Deals</a>
+        <a href="/" className="hover:text-amber-300">Home</a>
+        <a href="/shop" className="hover:text-amber-300">Shop</a>
+        <a href="/shop" className="hover:text-amber-300">Categories</a>
+        <a href="/shop" className="hover:text-amber-300">Best Deals</a>
         <a href="#masterclass" className="hover:text-amber-300">How It Works</a>
         <a href="#collections" className="hover:text-amber-300">Collections</a>
         <a href="#contact" className="hover:text-amber-300">Contact</a>
