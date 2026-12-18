@@ -131,7 +131,11 @@ export default function SignInScreen() {
           password,
         });
         if (signinError) throw signinError;
-        if (data.user) {\n          const params = new URLSearchParams(window.location.search);\n          const redirectTo = params.get("next") === "checkout" ? "/checkout" : undefined;\n          await openDashboard(data.user.id, redirectTo);\n        }
+        if (data.user) {
+          const params = new URLSearchParams(window.location.search);
+          const redirectTo = params.get("next") === "checkout" ? "/checkout" : undefined;
+          await openDashboard(data.user.id, redirectTo);
+        }
       }
     } catch (caught) {
       const detail = caught instanceof Error ? caught.message : "Something went wrong. Please try again.";
