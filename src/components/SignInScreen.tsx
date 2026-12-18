@@ -51,7 +51,7 @@ export default function SignInScreen() {
     return () => subscription.unsubscribe();
   }, []);
 
-  const openDashboard = async (userId: string) => {
+  const openDashboard = async (userId: string, redirectTo?: string) => {
     const supabase = getSupabaseBrowserClient();
     const { data, error: profileError } = await supabase
       .from("profiles")
@@ -68,7 +68,7 @@ export default function SignInScreen() {
       setError("This account is inactive. Please contact SiteMarket support.");
       return;
     }
-    router.replace(roleDestination(data.role));
+    router.replace(redirectTo || roleDestination(data.role));
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -131,7 +131,7 @@ export default function SignInScreen() {
           password,
         });
         if (signinError) throw signinError;
-        if (data.user) await openDashboard(data.user.id);
+        if (data.user) {\n          const params = new URLSearchParams(window.location.search);\n          const redirectTo = params.get("next") === "checkout" ? "/checkout" : undefined;\n          await openDashboard(data.user.id, redirectTo);\n        }
       }
     } catch (caught) {
       const detail = caught instanceof Error ? caught.message : "Something went wrong. Please try again.";
@@ -190,10 +190,10 @@ export default function SignInScreen() {
   };
 
   const inputClass = (hasError = false, extra = "") =>
-    "w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-500 " +
+    "w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 " +
     (hasError
       ? "border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
-      : "border-gray-300 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 dark:border-gray-700 dark:focus:border-orange-400") +
+      : "border-slate-300 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20") +
     " " + extra;
 
   return (
@@ -213,7 +213,7 @@ export default function SignInScreen() {
       </div>
       <section className="signin-card relative z-10 w-full max-w-[420px] rounded-2xl border border-gray-200/80 bg-white p-6 shadow-sm transition-colors dark:border-gray-800 dark:bg-gray-900 sm:p-8">
         <header className="mb-6 text-center">
-          <a href="/" className="mb-2 inline-flex items-center gap-1.5 text-xl font-extrabold tracking-tight text-gray-900 dark:text-white">
+          <a href="/" className="mb-2 inline-flex items-center gap-1.5 text-xl font-extrabold tracking-tight text-slate-900">
             SITEMARKET <span className="h-2 w-2 rounded-full bg-orange-500" />
           </a>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
