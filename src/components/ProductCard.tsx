@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { DigitalProduct } from "@/lib/sitemarket-data";
+import { addCartItem } from "@/lib/cart";
 
 interface ProductCardProps {
   product: DigitalProduct;
@@ -10,10 +11,13 @@ interface ProductCardProps {
   onBuyOrClaim: (product: DigitalProduct) => void;
 }
 
-export default function ProductCard({ product, isLoggedIn, onRequireLogin, onBuyOrClaim }: ProductCardProps) {
-  const handleAction = () => {
-    if (!isLoggedIn) { onRequireLogin(); return; }
-    onBuyOrClaim(product);
+export default function ProductCard({ product }: ProductCardProps) {
+  const [added, setAdded] = useState(false);
+
+  const handleAddToCart = () => {
+    addCartItem(product);
+    setAdded(true);
+    window.setTimeout(() => setAdded(false), 1600);
   };
 
   return (
@@ -29,7 +33,7 @@ export default function ProductCard({ product, isLoggedIn, onRequireLogin, onBuy
         <p className="mt-1 text-xs text-[#806f7c]">By {product.creator}</p>
         <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-4">
           <div>{product.isFree ? <span className="text-lg font-black text-emerald-600">FREE</span> : <span className="text-lg font-black text-[#2b1b32]">₹{product.price}</span>}<p className="text-[10px] text-[#9a8795]">Instant digital access</p></div>
-          <div className="flex items-center gap-2"><a href={`/products/${product.id}`} className="rounded-xl border border-[#ead6c6] px-3 py-2.5 text-xs font-bold text-[#594558] hover:border-orange-400">Details</a><button type="button" onClick={handleAction} className="rounded-xl bg-orange-500 px-4 py-2.5 text-xs font-extrabold text-white shadow-md shadow-orange-200 transition hover:bg-orange-600">{isLoggedIn ? (product.isFree ? "Get free" : "Buy now") : "Get access"}</button></div>
+          <div className="flex items-center gap-2"><a href={`/products/${product.id}`} className="rounded-xl border border-[#ead6c6] px-3 py-2.5 text-xs font-bold text-[#594558] hover:border-orange-400">Details</a><button type="button" onClick={handleAddToCart} className="rounded-xl bg-orange-500 px-4 py-2.5 text-xs font-extrabold text-white shadow-md shadow-orange-200 transition hover:bg-orange-600">{added ? "Added ✓" : "Add to cart"}</button></div>
         </div>
       </div>
     </article>
